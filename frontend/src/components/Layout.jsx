@@ -25,6 +25,9 @@ export default function Layout() {
               <NavLink to="/dashboard">Dashboard</NavLink>
               <NavLink to="/trends">Trends</NavLink>
               <NavLink to="/history">History</NavLink>
+              {user.role === "admin" ? (
+                <NavLink to="/admin/import">Import</NavLink>
+              ) : null}
               <span className="who">{user.email}</span>
               <button type="button" onClick={onLogout}>
                 Logout

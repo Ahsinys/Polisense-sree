@@ -22,6 +22,7 @@ Open http://127.0.0.1:5173 .
 - `/dashboard` shows that result as a bar chart, with a pie chart option, plus the total and the severity. It uses the latest saved analysis when the API has one. If that row has a percent but not the rupee impacts, the page recalculates with `POST /api/analysis/calculate`, which reads the saved expenses. With no expenses or no analysis, the page links to `/expenses`.
 - `/trends` charts stored petrol prices. CPI transport and food can be shown on a second scale. From and To narrow the dates, and an empty range says that no data is stored.
 - `/analyse` can save the result that is on screen. `/history` lists those saved analyses, newest first, and each one has Delete.
+- `/admin/import` is shown in the top bar only for an admin. It uploads a petrol or CPI `.csv` and lists how many rows were saved or rejected. A signed-in user who is not an admin sees "Admins only".
 
 The top bar has Logout once you are signed in. A visit to a signed-in page without a session returns you to `/login`.
 
