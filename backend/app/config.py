@@ -40,6 +40,10 @@ def _postgres_database_url():
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # The session cookie carries only a random id. SameSite and HttpOnly
+    # keep that id off other sites and off page scripts.
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 
 class DevelopmentConfig(Config):
@@ -49,6 +53,7 @@ class DevelopmentConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+    SESSION_COOKIE_SECURE = True
     SQLALCHEMY_DATABASE_URI = _postgres_database_url()
 
 

@@ -1,7 +1,7 @@
 """Database tables for PoliSense.
 
-These classes describe the schema only. Login, expense editing, and
-impact calculations are left for later features.
+These classes describe the schema only. Expense editing and impact
+calculations are left for later features.
 """
 
 from datetime import datetime, timezone

@@ -1,6 +1,6 @@
 # PoliSense backend
 
-Flask skeleton for PoliSense. It exposes a health check and defines the database models. Accounts, expenses, and petrol-price calculations are not built yet.
+Flask backend for PoliSense. It exposes a health check, account registration, and login. Expenses and petrol-price calculations are not built yet.
 
 Python 3.9 or newer is required. These steps use Python 3.10 on Windows. Run them from this `backend` folder.
 
@@ -77,6 +77,19 @@ The API listens on http://127.0.0.1:5000 . The health check is http://127.0.0.1:
 
 Stop the server with Ctrl+C.
 
+## Accounts
+
+Send JSON with `email` and `password`.
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /api/register` | Creates the account, stores a bcrypt hash, and logs the user in |
+| `POST /api/login` | Logs in. A wrong password uses one general error |
+| `POST /api/logout` | Ends the server-side session |
+| `GET /api/me` | Returns the logged-in user |
+
+A password must be at least 8 characters and include a letter and a number. The session cookie stores a random id. The user id itself is stored in the `server_sessions` table.
+
 ## 5. Run the test
 
 From this folder, with the virtual environment active. The server can stay stopped.
@@ -93,8 +106,9 @@ python -m pytest
 - `app/config.py` holds DevelopmentConfig, ProductionConfig, and TestingConfig.
 - `app/models.py` holds User, Expense, Analysis, PetrolPrice, and CpiData.
 - `app/settings.py` holds the transport, food, and severity constants. Those numbers are placeholders and are to be tuned.
-- `app/routes/` registers the health blueprint.
+- `app/passwords.py` checks password strength and hashes with bcrypt.
+- `app/sessions.py` stores Flask sessions in the database.
+- `app/routes/` registers the health blueprint and the auth blueprint.
 - `tests/conftest.py` builds the test app and client.
 - `tests/test_health.py` checks `GET /api/health`.
-
-bcrypt is installed so a later login feature can hash passwords. This skeleton only defines the `password_hash` column.
+- `tests/test_auth.py` checks registration, weak passwords, duplicate emails, and login errors.

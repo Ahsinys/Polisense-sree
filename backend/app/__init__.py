@@ -42,6 +42,13 @@ def create_app(config_name=None):
     # Importing models registers the tables on db.
     from app import models  # noqa: F401
     from app.routes import register_blueprints
+    from app.sessions import ServerSideSessionInterface
 
+    app.session_interface = ServerSideSessionInterface()
     register_blueprints(app)
+
+    # Create tables so registration can store a user on a new database.
+    with app.app_context():
+        db.create_all()
+
     return app
