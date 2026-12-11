@@ -237,6 +237,12 @@ input[type="range"] {
   color: #a32626;
 }
 
+.range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 .chart {
   width: 100%;
   height: 260px;
@@ -250,5 +256,9 @@ input[type="range"] {
 
   .who {
     flex-basis: 100%;
+  }
+
+  .range {
+    grid-template-columns: 1fr;
   }
 }

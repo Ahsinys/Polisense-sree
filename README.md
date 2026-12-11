@@ -20,6 +20,7 @@ Open http://127.0.0.1:5173 .
 - `/expenses` loads and saves monthly salary, food, transport, and fuel.
 - `/analyse` takes a percent or a rupee change (negative for a decrease) and shows the transport, food, and fuel impact, the total, and the severity. The What If slider runs from 0% to 50% with Increase and Decrease. It calls the same calculate endpoint, so those figures match a typed percent.
 - `/dashboard` shows that result as a bar chart, with a pie chart option, plus the total and the severity. It uses the latest saved analysis when the API has one. If that row has a percent but not the rupee impacts, the page recalculates with `POST /api/analysis/calculate`, which reads the saved expenses. With no expenses or no analysis, the page links to `/expenses`.
+- `/trends` charts stored petrol prices. CPI transport and food can be shown on a second scale. From and To narrow the dates, and an empty range says that no data is stored.
 
 The top bar has Logout once you are signed in. A visit to a signed-in page without a session returns you to `/login`.
 
