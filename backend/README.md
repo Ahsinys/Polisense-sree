@@ -1,6 +1,6 @@
 # PoliSense backend
 
-Flask backend for PoliSense. It exposes a health check, account registration, and login. Expenses and petrol-price calculations are not built yet.
+Flask backend for PoliSense. It exposes a health check, account registration, login, and an admin CSV import for petrol prices and CPI. Expenses and petrol-price calculations are not built yet.
 
 Python 3.9 or newer is required. These steps use Python 3.10 on Windows. Run them from this `backend` folder.
 
@@ -90,6 +90,22 @@ Send JSON with `email` and `password`.
 
 A password must be at least 8 characters and include a letter and a number. The session cookie stores a random id. The user id itself is stored in the `server_sessions` table.
 
+## Admin import
+
+Only a logged-in admin can call `POST /api/admin/import`. The form fields are `type` (`petrol` or `cpi`) and `file` (a `.csv` of at most 2 MB). Anyone else receives 401 when logged out and 403 when the account is not an admin.
+
+Petrol columns are `effective_date` (`YYYY-MM-DD`) and `price_per_litre`. CPI columns are `month` (`YYYY-MM`), `transport_index`, and `food_index`. A month is stored as the first day of that month. If that date or month is already stored, the import updates that row instead of inserting a second copy. An update still counts in `saved_count`.
+
+A file with a wrong `type`, a non-CSV name, or a missing column is rejected and nothing is written. Rows with a bad date, an empty cell, or a value that is not a positive number are skipped. The other rows are saved. The JSON body has `saved_count`, `rejected_count`, and `rejected`. Each rejected item has `row` (the line number in the file, with the header as line 1) and `reason`.
+
+Promote an account after it has registered:
+
+```powershell
+python scripts\make_admin.py ali@example.com
+```
+
+Sample files are in `sample_data`: `petrol_prices.csv`, `cpi.csv`, and `petrol_prices_with_errors.csv`.
+
 ## 5. Run the test
 
 From this folder, with the virtual environment active. The server can stay stopped.
@@ -108,7 +124,11 @@ python -m pytest
 - `app/settings.py` holds the transport, food, and severity constants. Those numbers are placeholders and are to be tuned.
 - `app/passwords.py` checks password strength and hashes with bcrypt.
 - `app/sessions.py` stores Flask sessions in the database.
-- `app/routes/` registers the health blueprint and the auth blueprint.
+- `app/imports.py` reads a petrol or CPI CSV and inserts or updates each valid row.
+- `app/routes/` registers the health, auth, and admin blueprints.
+- `scripts/make_admin.py` sets an existing account's role to admin.
+- `sample_data/` holds example petrol and CPI CSV files.
 - `tests/conftest.py` builds the test app and client.
 - `tests/test_health.py` checks `GET /api/health`.
 - `tests/test_auth.py` checks registration, weak passwords, duplicate emails, and login errors.
+- `tests/test_admin_import.py` checks admin import, rejected rows, and access rules.
