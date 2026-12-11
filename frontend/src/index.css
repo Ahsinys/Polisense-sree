@@ -164,6 +164,41 @@ fieldset {
   margin: 4px 0;
 }
 
+.what-if {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8ee;
+}
+
+.what-if h2 {
+  margin: 8px 0;
+  font-size: 1.15rem;
+}
+
+input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: #1f6b4a;
+}
+
+.toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.toggle button {
+  flex: 1;
+  margin-top: 0;
+  background: #e7eeeb;
+  color: #143d34;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: #1f6b4a;
+  color: #fff;
+}
+
 .results {
   margin-top: 20px;
   padding-top: 8px;

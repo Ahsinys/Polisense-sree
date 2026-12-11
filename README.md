@@ -1,1 +1,25 @@
 # Polisense-sree
+
+## Front end
+
+The screens live in `frontend`. They are plain JavaScript (React, React Router, and Recharts) and are started with Vite. Node.js is required.
+
+Start the Flask API first. The steps are in `backend/README.md`. It listens on http://127.0.0.1:5000. Vite then forwards every `/api` request to that address, so the browser talks to one origin and the session cookie is sent with `credentials: "include"`.
+
+PowerShell:
+
+```powershell
+cd C:\Users\Ahsin\Downloads\Polisense-sree\frontend
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173 .
+
+- `/register` and `/login` create a session and then open `/expenses`.
+- `/expenses` loads and saves monthly salary, food, transport, and fuel.
+- `/analyse` takes a percent or a rupee change (negative for a decrease) and shows the transport, food, and fuel impact, the total, and the severity. The What If slider runs from 0% to 50% with Increase and Decrease. It calls the same calculate endpoint, so those figures match a typed percent.
+
+The top bar has Logout once you are signed in. A visit to a signed-in page without a session returns you to `/login`.
+
+Stop the dev server with Ctrl+C.

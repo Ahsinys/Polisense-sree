@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -11,6 +11,12 @@ import {
 
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import {
+  SLIDER_DEBOUNCE_MS,
+  calculateRequest,
+  impactResult,
+  signedChangePercent,
+} from "../whatIf.js";
 
 function formatRupees(value) {
   const number = Number(value);
@@ -30,11 +36,55 @@ export default function AnalysePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [slider, setSlider] = useState(0);
+  const [direction, setDirection] = useState("increase");
+  const [sliderLive, setSliderLive] = useState(false);
+  const [sliderBusy, setSliderBusy] = useState(false);
+  const [sliderError, setSliderError] = useState("");
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    if (!sliderLive) {
+      return undefined;
+    }
+    const id = requestId.current + 1;
+    requestId.current = id;
+    const timer = setTimeout(async () => {
+      setSliderBusy(true);
+      try {
+        const body = calculateRequest(slider, direction);
+        const impact = await api("/api/analysis/calculate", {
+          method: "POST",
+          body,
+        });
+        if (id !== requestId.current) {
+          return;
+        }
+        setResult(impactResult(body.change_percent, impact));
+        setSliderError("");
+        setError("");
+      } catch (err) {
+        if (id !== requestId.current) {
+          return;
+        }
+        if (err.status === 401) {
+          setUser(null);
+          return;
+        }
+        setSliderError(err.message || "Could not calculate the impact.");
+      } finally {
+        if (id === requestId.current) {
+          setSliderBusy(false);
+        }
+      }
+    }, SLIDER_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [slider, direction, sliderLive, setUser]);
 
   async function onSubmit(event) {
     event.preventDefault();
     setError("");
-    setResult(null);
     setBusy(true);
     try {
       const petrol = await api("/api/petrol-change", {
@@ -45,14 +95,8 @@ export default function AnalysePage() {
         method: "POST",
         body: { change_percent: petrol.change_percent },
       });
-      setResult({
-        changePercent: petrol.change_percent,
-        transport: impact.transport_impact,
-        food: impact.food_impact,
-        fuel: impact.fuel_impact,
-        total: impact.total_impact,
-        severity: impact.severity,
-      });
+      setResult(impactResult(petrol.change_percent, impact));
+      setSliderError("");
     } catch (err) {
       if (err.status === 401) {
         setUser(null);
@@ -64,6 +108,7 @@ export default function AnalysePage() {
     }
   }
 
+  const signed = signedChangePercent(slider, direction);
   const chartData = result
     ? [
         { name: "Transport", rupees: result.transport },
@@ -119,6 +164,52 @@ export default function AnalysePage() {
           {busy ? "Calculating…" : "Calculate impact"}
         </button>
       </form>
+
+      <div className="what-if">
+        <h2>What if</h2>
+        <div className="toggle" role="group" aria-label="Increase or decrease">
+          <button
+            type="button"
+            aria-pressed={direction === "increase"}
+            onClick={() => {
+              setSliderLive(true);
+              setDirection("increase");
+            }}
+          >
+            Increase
+          </button>
+          <button
+            type="button"
+            aria-pressed={direction === "decrease"}
+            onClick={() => {
+              setSliderLive(true);
+              setDirection("decrease");
+            }}
+          >
+            Decrease
+          </button>
+        </div>
+        <label htmlFor="what-if-slider">
+          Price change: {signed}%
+        </label>
+        <input
+          id="what-if-slider"
+          type="range"
+          min="0"
+          max="50"
+          step="1"
+          value={slider}
+          onChange={(event) => {
+            setSliderLive(true);
+            setSlider(Number(event.target.value));
+          }}
+        />
+        <p className="hint">From 0% to 50%. The figures use the same calculation as the button above.</p>
+        {sliderBusy ? <p className="status">Updating…</p> : null}
+        {sliderError ? (
+          <p className="error" role="alert">{sliderError}</p>
+        ) : null}
+      </div>
 
       {result ? (
         <div className="results">
