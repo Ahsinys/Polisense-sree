@@ -41,6 +41,9 @@ export default function AnalysePage() {
   const [sliderLive, setSliderLive] = useState(false);
   const [sliderBusy, setSliderBusy] = useState(false);
   const [sliderError, setSliderError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -61,6 +64,8 @@ export default function AnalysePage() {
           return;
         }
         setResult(impactResult(body.change_percent, impact));
+        setSaved(false);
+        setSaveError("");
         setSliderError("");
         setError("");
       } catch (err) {
@@ -96,6 +101,8 @@ export default function AnalysePage() {
         body: { change_percent: petrol.change_percent },
       });
       setResult(impactResult(petrol.change_percent, impact));
+      setSaved(false);
+      setSaveError("");
       setSliderError("");
     } catch (err) {
       if (err.status === 401) {
@@ -105,6 +112,37 @@ export default function AnalysePage() {
       setError(err.message || "Could not calculate the impact.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onSave() {
+    if (!result) {
+      return;
+    }
+    setSaveError("");
+    setSaved(false);
+    setSaving(true);
+    try {
+      await api("/api/analyses", {
+        method: "POST",
+        body: {
+          change_percent: result.changePercent,
+          transport_impact: result.transport,
+          food_impact: result.food,
+          fuel_impact: result.fuel,
+          total_impact: result.total,
+          severity: result.severity,
+        },
+      });
+      setSaved(true);
+    } catch (err) {
+      if (err.status === 401) {
+        setUser(null);
+        return;
+      }
+      setSaveError(err.message || "Could not save the analysis.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -228,6 +266,11 @@ export default function AnalysePage() {
               {result.severity}
             </span>
           </p>
+          <button type="button" onClick={onSave} disabled={saving}>
+            {saving ? "Saving…" : "Save this analysis"}
+          </button>
+          {saved ? <p className="ok" role="status">Analysis saved.</p> : null}
+          {saveError ? <p className="error" role="alert">{saveError}</p> : null}
           <div className="chart">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

@@ -24,6 +24,7 @@ export default function Layout() {
               <NavLink to="/analyse">Analyse</NavLink>
               <NavLink to="/dashboard">Dashboard</NavLink>
               <NavLink to="/trends">Trends</NavLink>
+              <NavLink to="/history">History</NavLink>
               <span className="who">{user.email}</span>
               <button type="button" onClick={onLogout}>
                 Logout

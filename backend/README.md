@@ -117,6 +117,18 @@ A logged-in user can read the stored history. Both routes accept optional `from`
 
 A bad date, or a `from` after `to`, returns a clear error. With no matching rows the list is empty. A signed-out caller receives 401.
 
+## Saved analyses
+
+A logged-in user can keep the result on screen. The server stores the date. The body supplies the petrol change percent, the three impacts, the total, and the severity (`Low`, `Medium`, or `High`).
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /api/analyses` | Saves one analysis for the signed-in user |
+| `GET /api/analyses` | That user's analyses, newest first |
+| `DELETE /api/analyses/<id>` | Deletes that user's row |
+
+Deleting another user's id returns 404, the same as an id that does not exist. A signed-out caller receives 401.
+
 ## 5. Run the test
 
 From this folder, with the virtual environment active. The server can stay stopped.
@@ -137,7 +149,7 @@ python -m pytest
 - `app/sessions.py` stores Flask sessions in the database.
 - `app/imports.py` reads a petrol or CPI CSV and inserts or updates each valid row.
 - `app/trends.py` reads petrol and CPI rows for an optional date range.
-- `app/routes/` registers the health, auth, admin, and trends blueprints.
+- `app/routes/` registers the health, auth, admin, trends, and analyses blueprints.
 - `scripts/make_admin.py` sets an existing account's role to admin.
 - `sample_data/` holds example petrol and CPI CSV files.
 - `tests/conftest.py` builds the test app and client.
@@ -145,3 +157,4 @@ python -m pytest
 - `tests/test_auth.py` checks registration, weak passwords, duplicate emails, and login errors.
 - `tests/test_admin_import.py` checks admin import, rejected rows, and access rules.
 - `tests/test_trends.py` checks petrol and CPI history, including the date range.
+- `tests/test_analyses.py` checks saving an analysis, newest-first order, and delete access.

@@ -205,6 +205,22 @@ input[type="range"] {
   border-top: 1px solid #e2e8ee;
 }
 
+.history {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.history li {
+  margin: 0 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8ee;
+}
+
+.history li button {
+  background: #a32626;
+}
+
 .impacts {
   margin: 8px 0;
   padding-left: 18px;
