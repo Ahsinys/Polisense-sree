@@ -1,8 +1,6 @@
 # PoliSense backend
 
-Flask backend for PoliSense. It exposes a health check, account registration, login, and an admin CSV import for petrol prices and CPI.
-
-It also exposes monthly expenses, a manual petrol price change, and the rupee impact of that change, including a severity label. Saved analyses, petrol and CPI trends, and the admin import are included as well.
+Flask backend for PoliSense. It exposes a health check, account registration, login, monthly expenses, a manual petrol price change, the rupee impact of that change (with a severity label), saved analyses, petrol and CPI trends, and an admin CSV import for petrol prices and CPI.
 
 Python 3.9 or newer is required. These steps use Python 3.10 on Windows. Run them from this `backend` folder.
 
