@@ -1,0 +1,46 @@
+"""Severity of a petrol-price impact as a share of monthly salary.
+
+share = abs(total impact) / salary
+
+A share exactly on a limit gets the higher label.
+
+  share < SEVERITY_LOW_LIMIT                        -> Low
+  SEVERITY_LOW_LIMIT <= share < SEVERITY_MEDIUM_LIMIT -> Medium
+  share >= SEVERITY_MEDIUM_LIMIT                     -> High
+
+High is the top label, so a share exactly on SEVERITY_HIGH_LIMIT stays
+High. That limit sits inside the High band. High already begins on
+SEVERITY_MEDIUM_LIMIT, because the higher label at that boundary is High.
+"""
+
+from decimal import Decimal
+
+from app.settings import (
+    SEVERITY_HIGH_LIMIT,
+    SEVERITY_LOW_LIMIT,
+    SEVERITY_MEDIUM_LIMIT,
+)
+
+
+def severity_label(total_impact, salary):
+    """Return Low, Medium, or High for this impact and salary.
+
+    The sign of total_impact does not matter. A fall of 500 rupees is
+    judged on the same share of salary as a rise of 500 rupees.
+    """
+    salary_amount = Decimal(salary)
+    if salary_amount <= 0:
+        raise ValueError("salary must be a positive number")
+
+    share = abs(Decimal(total_impact)) / salary_amount
+    low_limit = Decimal(str(SEVERITY_LOW_LIMIT))
+    medium_limit = Decimal(str(SEVERITY_MEDIUM_LIMIT))
+    high_limit = Decimal(str(SEVERITY_HIGH_LIMIT))
+
+    # Checked from the top so a share on the high limit is High,
+    # and a share on the medium limit is also High (the higher label).
+    if share >= high_limit or share >= medium_limit:
+        return "High"
+    if share >= low_limit:
+        return "Medium"
+    return "Low"

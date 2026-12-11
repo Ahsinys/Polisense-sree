@@ -1,6 +1,8 @@
 # PoliSense backend
 
-Flask backend for PoliSense. It exposes a health check, account registration, login, and an admin CSV import for petrol prices and CPI. Expenses and petrol-price calculations are not built yet.
+Flask backend for PoliSense. It exposes a health check, account registration, login, and an admin CSV import for petrol prices and CPI.
+
+It also exposes monthly expenses, a manual petrol price change, and the rupee impact of that change, including a severity label. Saved analyses, petrol and CPI trends, and the admin import are included as well.
 
 Python 3.9 or newer is required. These steps use Python 3.10 on Windows. Run them from this `backend` folder.
 
@@ -90,6 +92,30 @@ Send JSON with `email` and `password`.
 
 A password must be at least 8 characters and include a letter and a number. The session cookie stores a random id. The user id itself is stored in the `server_sessions` table.
 
+## Expenses
+
+A logged-in user sends `salary`, `food_cost`, `transport_cost`, and `fuel_cost`. Each value must be a positive number. `PUT /api/expenses` creates that user's row or updates it. `GET /api/expenses` returns the same user's saved values, including after they log in again. Both routes answer 401 when nobody is logged in.
+
+## Petrol price change
+
+`POST /api/petrol-change` requires login. The JSON body has `mode` (`percent` or `rupees`) and `value`. The response `change_percent` is the change in percent: `10.00` means a 10% rise and `-10.00` means a 10% fall. Zero is rejected.
+
+In `rupees` mode, `value` is rupees per litre. It is converted with the latest stored petrol price: `change_percent = value / latest_price_per_litre * 100`. If no price is stored, the route returns an error.
+
+Seed one sample price, 250.00 Rs/litre on 2026-01-01, so the route can be tried before the CSV import exists:
+
+```powershell
+python scripts\seed_petrol_price.py
+```
+
+A logged-in request with `{"mode": "rupees", "value": 25}` then returns a 10% change.
+
+## Rupee impact
+
+`POST /api/analysis/calculate` requires login and a saved expense row. The JSON body is `change_percent`, where `10` means a 10% rise and `-10` means a 10% fall. The route reads that user's transport, food, and fuel costs and the fixed weights in `app/settings.py`. It returns `transport_impact`, `food_impact`, `fuel_impact`, and `total_impact` in whole rupees, plus a `severity` of Low, Medium, or High. Nothing is saved. If the user has no expenses, the route returns an error.
+
+Severity is `abs(total impact) / salary`, compared with the limits in `app/settings.py`. A share exactly on a limit gets the higher label. With the current placeholders, below 2% of salary is Low, from 2% up to but not including 5% is Medium, and from 5% upward is High. The 10% limit sits inside High: a share exactly on it is High, because High is the top label.
+
 ## Admin import
 
 Only a logged-in admin can call `POST /api/admin/import`. The form fields are `type` (`petrol` or `cpi`) and `file` (a `.csv` of at most 2 MB). Anyone else receives 401 when logged out and 403 when the account is not an admin.
@@ -149,8 +175,12 @@ python -m pytest
 - `app/sessions.py` stores Flask sessions in the database.
 - `app/imports.py` reads a petrol or CPI CSV and inserts or updates each valid row.
 - `app/trends.py` reads petrol and CPI rows for an optional date range.
-- `app/routes/` registers the health, auth, admin, trends, and analyses blueprints.
+- `app/petrol.py` converts a rupee-per-litre change into a percent.
+- `app/calculator.py` turns a percent change and the user's costs into whole-rupee impacts.
+- `app/severity.py` labels that impact Low, Medium, or High from its share of salary.
+- `app/routes/` registers the health, auth, expenses, petrol, analysis, admin, trends, and analyses blueprints.
 - `scripts/make_admin.py` sets an existing account's role to admin.
+- `scripts/seed_petrol_price.py` inserts one sample petrol price into the development database.
 - `sample_data/` holds example petrol and CPI CSV files.
 - `tests/conftest.py` builds the test app and client.
 - `tests/test_health.py` checks `GET /api/health`.
@@ -158,3 +188,7 @@ python -m pytest
 - `tests/test_admin_import.py` checks admin import, rejected rows, and access rules.
 - `tests/test_trends.py` checks petrol and CPI history, including the date range.
 - `tests/test_analyses.py` checks saving an analysis, newest-first order, and delete access.
+- `tests/test_expenses.py` checks monthly expense values, validation, and per-user access.
+- `tests/test_petrol_change.py` checks percent mode, rupees mode, and rejected values.
+- `tests/test_analysis.py` checks the rupee-impact formulas, including a price fall.
+- `tests/test_severity.py` checks Low, Medium, and High, including each limit boundary.
