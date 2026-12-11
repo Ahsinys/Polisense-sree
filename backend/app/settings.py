@@ -1,7 +1,8 @@
-"""Fixed inputs for a later petrol-price impact calculation.
+"""Fixed inputs for the petrol-price impact calculation.
 
-Nothing in this skeleton reads these values yet. They are placeholders
-and are to be tuned before the analysis feature uses them.
+FIXED_TRANSPORT_VALUE and FIXED_FOOD_VALUE are read by the rupee-impact
+calculator. The severity limits are read by app/severity.py. All of
+these numbers are placeholders and are to be tuned.
 """
 
 # Weight applied to the transport part of a petrol price change.
@@ -12,12 +13,14 @@ FIXED_TRANSPORT_VALUE = 0.30
 # Placeholder — to be tuned.
 FIXED_FOOD_VALUE = 0.20
 
-# Severity limits as a share of monthly salary (total impact / salary).
+# Severity limits as a share of monthly salary: abs(total impact) / salary.
 # Placeholder values — to be tuned.
-#   Low    when the share is at most SEVERITY_LOW_LIMIT    (2% of salary)
-#   Medium when the share is at most SEVERITY_MEDIUM_LIMIT (5% of salary)
-#   High   when the share is above the medium limit
-# SEVERITY_HIGH_LIMIT is the reference share for a strong High result (10%).
+# A share exactly on a limit gets the higher label.
+#   below SEVERITY_LOW_LIMIT                         -> Low
+#   from SEVERITY_LOW_LIMIT up to the medium limit   -> Medium
+#   from SEVERITY_MEDIUM_LIMIT upward                -> High
+# SEVERITY_HIGH_LIMIT is inside High. A share exactly on it is High,
+# because High is the top label and there is nothing higher.
 SEVERITY_LOW_LIMIT = 0.02
 SEVERITY_MEDIUM_LIMIT = 0.05
 SEVERITY_HIGH_LIMIT = 0.10
