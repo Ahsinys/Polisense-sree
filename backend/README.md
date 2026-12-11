@@ -1,6 +1,6 @@
 # PoliSense backend
 
-Flask backend for PoliSense. It exposes a health check, account registration, login, monthly expenses, a manual petrol price change, and the rupee impact of that change. Saving an analysis is not built yet.
+Flask backend for PoliSense. It exposes a health check, account registration, login, monthly expenses, a manual petrol price change, the rupee impact of that change (with a severity label), saved analyses, petrol and CPI trends, and an admin CSV import for petrol prices and CPI.
 
 Python 3.9 or newer is required. These steps use Python 3.10 on Windows. Run them from this `backend` folder.
 
@@ -114,6 +114,45 @@ A logged-in request with `{"mode": "rupees", "value": 25}` then returns a 10% ch
 
 Severity is `abs(total impact) / salary`, compared with the limits in `app/settings.py`. A share exactly on a limit gets the higher label. With the current placeholders, below 2% of salary is Low, from 2% up to but not including 5% is Medium, and from 5% upward is High. The 10% limit sits inside High: a share exactly on it is High, because High is the top label.
 
+## Admin import
+
+Only a logged-in admin can call `POST /api/admin/import`. The form fields are `type` (`petrol` or `cpi`) and `file` (a `.csv` of at most 2 MB). Anyone else receives 401 when logged out and 403 when the account is not an admin.
+
+Petrol columns are `effective_date` (`YYYY-MM-DD`) and `price_per_litre`. CPI columns are `month` (`YYYY-MM`), `transport_index`, and `food_index`. A month is stored as the first day of that month. If that date or month is already stored, the import updates that row instead of inserting a second copy. An update still counts in `saved_count`.
+
+A file with a wrong `type`, a non-CSV name, or a missing column is rejected and nothing is written. Rows with a bad date, an empty cell, or a value that is not a positive number are skipped. The other rows are saved. The JSON body has `saved_count`, `rejected_count`, and `rejected`. Each rejected item has `row` (the line number in the file, with the header as line 1) and `reason`.
+
+Promote an account after it has registered:
+
+```powershell
+python scripts\make_admin.py ali@example.com
+```
+
+Sample files are in `sample_data`: `petrol_prices.csv`, `cpi.csv`, and `petrol_prices_with_errors.csv`.
+
+## Trends
+
+A logged-in user can read the stored history. Both routes accept optional `from` and `to` query parameters. Each value is `YYYY-MM-DD` or `YYYY-MM`. A month used as `from` is the first day of that month. A month used as `to` is the last day, so the whole month is included. Both ends are inclusive. Rows come back from earliest to latest. CPI `month` is the stored date, the first day of that month.
+
+| Method and path | JSON |
+| --- | --- |
+| `GET /api/trends/petrol` | `prices`: `effective_date`, `price_per_litre` |
+| `GET /api/trends/cpi` | `cpi`: `month`, `transport_index`, `food_index` |
+
+A bad date, or a `from` after `to`, returns a clear error. With no matching rows the list is empty. A signed-out caller receives 401.
+
+## Saved analyses
+
+A logged-in user can keep the result on screen. The server stores the date. The body supplies the petrol change percent, the three impacts, the total, and the severity (`Low`, `Medium`, or `High`).
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /api/analyses` | Saves one analysis for the signed-in user |
+| `GET /api/analyses` | That user's analyses, newest first |
+| `DELETE /api/analyses/<id>` | Deletes that user's row |
+
+Deleting another user's id returns 404, the same as an id that does not exist. A signed-out caller receives 401.
+
 ## 5. Run the test
 
 From this folder, with the virtual environment active. The server can stay stopped.
@@ -132,14 +171,21 @@ python -m pytest
 - `app/settings.py` holds the transport, food, and severity constants. Those numbers are placeholders and are to be tuned.
 - `app/passwords.py` checks password strength and hashes with bcrypt.
 - `app/sessions.py` stores Flask sessions in the database.
+- `app/imports.py` reads a petrol or CPI CSV and inserts or updates each valid row.
+- `app/trends.py` reads petrol and CPI rows for an optional date range.
 - `app/petrol.py` converts a rupee-per-litre change into a percent.
 - `app/calculator.py` turns a percent change and the user's costs into whole-rupee impacts.
 - `app/severity.py` labels that impact Low, Medium, or High from its share of salary.
-- `app/routes/` registers the health, auth, expenses, petrol, and analysis blueprints.
+- `app/routes/` registers the health, auth, expenses, petrol, analysis, admin, trends, and analyses blueprints.
+- `scripts/make_admin.py` sets an existing account's role to admin.
 - `scripts/seed_petrol_price.py` inserts one sample petrol price into the development database.
+- `sample_data/` holds example petrol and CPI CSV files.
 - `tests/conftest.py` builds the test app and client.
 - `tests/test_health.py` checks `GET /api/health`.
 - `tests/test_auth.py` checks registration, weak passwords, duplicate emails, and login errors.
+- `tests/test_admin_import.py` checks admin import, rejected rows, and access rules.
+- `tests/test_trends.py` checks petrol and CPI history, including the date range.
+- `tests/test_analyses.py` checks saving an analysis, newest-first order, and delete access.
 - `tests/test_expenses.py` checks monthly expense values, validation, and per-user access.
 - `tests/test_petrol_change.py` checks percent mode, rupees mode, and rejected values.
 - `tests/test_analysis.py` checks the rupee-impact formulas, including a price fall.
