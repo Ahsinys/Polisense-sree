@@ -43,6 +43,9 @@ export default function AnalysePage() {
   const [extractError, setExtractError] = useState("");
   const [reading, setReading] = useState(null);
   const [filled, setFilled] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const headlineRef = useRef(null);
   const beforeFill = useRef({ mode: "percent", value: "" });
   const [busy, setBusy] = useState(false);
@@ -140,8 +143,41 @@ export default function AnalysePage() {
     }
     setReading(null);
     setExtractError("");
+    setSubmitMessage("");
+    setSubmitError("");
     if (headlineRef.current) {
       headlineRef.current.focus();
+    }
+  }
+
+  async function onSubmitReview() {
+    if (!reading || !filled || reading.change_percent == null) {
+      return;
+    }
+    setSubmitError("");
+    setSubmitMessage("");
+    setSubmitting(true);
+    try {
+      await api("/api/policies", {
+        method: "POST",
+        body: {
+          headline_text: headline.trim(),
+          direction: reading.direction,
+          value: reading.value,
+          unit: reading.unit,
+          change_percent: reading.change_percent,
+          effective_date: reading.effective_date,
+        },
+      });
+      setSubmitMessage("Submitted for review.");
+    } catch (err) {
+      if (err.status === 401) {
+        setUser(null);
+        return;
+      }
+      setSubmitError(err.message || "Could not submit the reading.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -229,6 +265,8 @@ export default function AnalysePage() {
             setHeadline(event.target.value);
             setReading(null);
             setExtractError("");
+            setSubmitMessage("");
+            setSubmitError("");
           }}
           placeholder="Paste a petrol price headline"
         />
@@ -263,9 +301,16 @@ export default function AnalysePage() {
           {filled ? (
             <p className="ok" role="status">The percent field shows this change. You can still edit it.</p>
           ) : null}
+          {submitMessage ? <p className="ok" role="status">{submitMessage}</p> : null}
+          {submitError ? <p className="error" role="alert">{submitError}</p> : null}
           <div className="reading-actions">
             {reading.change_percent != null ? (
               <button type="button" onClick={onConfirm}>Confirm</button>
+            ) : null}
+            {filled ? (
+              <button type="button" onClick={onSubmitReview} disabled={submitting}>
+                {submitting ? "Submitting…" : "Submit for review"}
+              </button>
             ) : null}
             <button type="button" className="secondary" onClick={onEdit}>Edit</button>
           </div>
