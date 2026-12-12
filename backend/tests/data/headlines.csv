@@ -1,0 +1,46 @@
+headline,expected_status,expected_direction,expected_value,expected_unit
+Petrol price raised by Rs 10 per litre,ok,increase,10,rupees_per_litre
+Govt cuts petrol price by Rs5,ok,decrease,5,rupees_per_litre
+Petrol up 4%,ok,increase,4,percent
+petrol price increased to Rs 280 from Rs 270,ok,increase,10,rupees_per_litre
+Petrol price hiked by Rs 8 per litre,ok,increase,8,rupees_per_litre
+Petrol prices jump by Rs 12 per litre,ok,increase,12,rupees_per_litre
+Fuel prices surge by Rs 6 per litre,ok,increase,6,rupees_per_litre
+Petrol price sees a rise of Rs 3 per litre,ok,increase,3,rupees_per_litre
+Govt drops petrol price by Rs 7,ok,decrease,7,rupees_per_litre
+Petrol price reduced by Rs 2.5 per litre,ok,decrease,2.5,rupees_per_litre
+Ogra slashes petrol price by Rs 9,ok,decrease,9,rupees_per_litre
+Relief of Rs 15 per litre in petrol price,ok,decrease,15,rupees_per_litre
+Petrol price cut by PKR 11 per litre,ok,decrease,11,rupees_per_litre
+Petrol down 3 percent,ok,decrease,3,percent
+Petrol price fell by 1.5%,ok,decrease,1.5,percent
+Petrol price from Rs 270 to Rs 280,ok,increase,10,rupees_per_litre
+Petrol decreased to Rs 260 from Rs 275,ok,decrease,15,rupees_per_litre
+Govt raises petrol by 20 rupees per litre,ok,increase,20,rupees_per_litre
+Petrol and diesel prices raised by Rs 8 per litre,ok,increase,8,rupees_per_litre
+Gasoline price hiked by Rs 6 per litre,ok,increase,6,rupees_per_litre
+Motor spirit price reduced by Rs 4 per litre,ok,decrease,4,rupees_per_litre
+Petrol price jumped by 5%,ok,increase,5,percent
+Petrol price increased by Rs 4 per litre effective 16 December 2024,ok,increase,4,rupees_per_litre
+Price of petrol surged by Rs 1.25 per litre,ok,increase,1.25,rupees_per_litre
+Cricket board names a new captain,unclear,,,
+Diesel price raised by Rs 10 per litre,unclear,,,
+LPG price cut by Rs 20,unclear,,,
+CNG up 4%,unclear,,,
+Electricity tariff raised by Rs 3 per unit,unclear,,,
+Petrol tax raised by 2%,unclear,,,
+Petrol price may be raised by Rs 10,unclear,,,
+A petrol price hike is likely by Rs 5,unclear,,,
+Govt proposed a Rs 8 cut in petrol price,unclear,,,
+No change in petrol price,unclear,,,
+Petrol up by Rs 10 and diesel up by Rs 6,unclear,,,
+Petrol price increased by 4% or Rs 10 per litre,unclear,,,
+Cabinet reviews petrol prices on Monday,unclear,,,
+Petrol price is Rs 270 per litre,unclear,,,
+Gold price jumps by Rs 5000 per tola,unclear,,,
+Petrol price hike or cut of Rs 10 awaited,unclear,,,
+Govt denies a petrol price increase of Rs 10,unclear,,,
+Petrol price unchanged at Rs 272,unclear,,,
+Petrol price raised by Rs 10 to Rs 300,unclear,,,
+Schools close for summer holidays,unclear,,,
+Prime minister to announce petrol decision next week,unclear,,,

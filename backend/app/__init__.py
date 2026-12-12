@@ -47,6 +47,11 @@ def create_app(config_name=None):
     app.session_interface = ServerSideSessionInterface()
     register_blueprints(app)
 
+    # One spaCy load for the process. A missing model does not stop startup.
+    from app.nlp.extractor import load_model
+
+    load_model()
+
     # Create tables so registration can store a user on a new database.
     with app.app_context():
         db.create_all()
