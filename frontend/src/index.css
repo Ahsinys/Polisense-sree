@@ -167,6 +167,44 @@ fieldset {
   margin: 4px 0;
 }
 
+textarea.headline {
+  width: 100%;
+  min-height: 88px;
+  padding: 8px 10px;
+  border: 1px solid #b7c3cc;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.reading {
+  margin: 12px 0 4px;
+  padding: 12px;
+  border: 1px solid #d5dee5;
+  border-radius: 8px;
+  background: #f4f7f8;
+}
+
+.reading p {
+  margin: 4px 0;
+}
+
+.reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reading-actions button {
+  margin-top: 0;
+}
+
+button.secondary {
+  background: #e7eef2;
+  color: #143d34;
+}
+
 .what-if {
   margin-top: 20px;
   padding-top: 8px;

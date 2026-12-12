@@ -35,7 +35,10 @@ The prompt shows `(venv)` when the environment is active.
 
 ```powershell
 python -m pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 ```
+
+The second command installs spaCy's small English model, `en_core_web_sm`. Headline reading needs that model. If it is missing, `POST /api/headline` returns an error and the manual petrol form still works.
 
 ## 3. Create the environment file
 
@@ -108,6 +111,14 @@ python scripts\seed_petrol_price.py
 
 A logged-in request with `{"mode": "rupees", "value": 25}` then returns a 10% change.
 
+## Headline
+
+`POST /api/headline` requires login. The JSON body is `{"headline": "..."}` only. Salary and expense figures are not read. An empty headline, or one longer than 500 characters, is rejected. Nothing is saved.
+
+The reader uses spaCy (`en_core_web_sm`, loaded once at startup) and regular expressions. A clear petrol or fuel headline returns `status` `ok`, plus `fuel`, `direction` (`increase` or `decrease`), a positive `value`, `unit` (`rupees_per_litre` or `percent`), `effective_date` (or null), `confidence`, and `message`. An unclear headline, including diesel, LPG, CNG, electricity, tax, a proposal, or conflicting amounts, returns `status` `unclear` and no number.
+
+When `status` is `ok` and `unit` is `rupees_per_litre`, `change_percent` is `value / latest price × 100`, with the sign taken from the direction. The latest price is the `petrol_prices` row with the newest `effective_date`, and the newest `id` if two rows share that date. The headline's own date is not used to choose the row. A percent headline already states `change_percent`, so no stored price is used. If no price is stored for a rupee headline, the reading is still returned and `change_percent` is null.
+
 ## Rupee impact
 
 `POST /api/analysis/calculate` requires login and a saved expense row. The JSON body is `change_percent`, where `10` means a 10% rise and `-10` means a 10% fall. The route reads that user's transport, food, and fuel costs and the fixed weights in `app/settings.py`. It returns `transport_impact`, `food_impact`, `fuel_impact`, and `total_impact` in whole rupees, plus a `severity` of Low, Medium, or High. Nothing is saved. If the user has no expenses, the route returns an error.
@@ -163,7 +174,7 @@ python -m pytest
 
 ## Layout
 
-- `requirements.txt` pins Flask, Flask-SQLAlchemy, psycopg2-binary, bcrypt, python-dotenv, and pytest.
+- `requirements.txt` pins Flask, Flask-SQLAlchemy, psycopg2-binary, bcrypt, python-dotenv, pytest, and spaCy. Install `en_core_web_sm` with `python -m spacy download en_core_web_sm`.
 - `.env.example` lists `APP_ENV`, `SECRET_KEY`, `FLASK_APP`, and `DATABASE_URL`.
 - `app/__init__.py` is the `create_app` factory.
 - `app/config.py` holds DevelopmentConfig, ProductionConfig, and TestingConfig.
@@ -174,9 +185,10 @@ python -m pytest
 - `app/imports.py` reads a petrol or CPI CSV and inserts or updates each valid row.
 - `app/trends.py` reads petrol and CPI rows for an optional date range.
 - `app/petrol.py` converts a rupee-per-litre change into a percent.
+- `app/nlp/extractor.py` reads a petrol change from a headline. It does not touch the database.
 - `app/calculator.py` turns a percent change and the user's costs into whole-rupee impacts.
 - `app/severity.py` labels that impact Low, Medium, or High from its share of salary.
-- `app/routes/` registers the health, auth, expenses, petrol, analysis, admin, trends, and analyses blueprints.
+- `app/routes/` registers the health, auth, expenses, headline, petrol, analysis, admin, trends, and analyses blueprints.
 - `scripts/make_admin.py` sets an existing account's role to admin.
 - `scripts/seed_petrol_price.py` inserts one sample petrol price into the development database.
 - `sample_data/` holds example petrol and CPI CSV files.
@@ -188,5 +200,6 @@ python -m pytest
 - `tests/test_analyses.py` checks saving an analysis, newest-first order, and delete access.
 - `tests/test_expenses.py` checks monthly expense values, validation, and per-user access.
 - `tests/test_petrol_change.py` checks percent mode, rupees mode, and rejected values.
+- `tests/test_headline.py` checks headline rules, unclear cases, and `tests/data/headlines.csv`.
 - `tests/test_analysis.py` checks the rupee-impact formulas, including a price fall.
 - `tests/test_severity.py` checks Low, Medium, and High, including each limit boundary.

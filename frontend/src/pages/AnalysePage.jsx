@@ -29,10 +29,22 @@ function formatRupees(value) {
   return `${formatted} Rs`;
 }
 
+const UNIT_LABEL = {
+  rupees_per_litre: "rupees per litre",
+  percent: "percent",
+};
+
 export default function AnalysePage() {
   const { setUser } = useAuth();
   const [mode, setMode] = useState("percent");
   const [value, setValue] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState("");
+  const [reading, setReading] = useState(null);
+  const [filled, setFilled] = useState(false);
+  const headlineRef = useRef(null);
+  const beforeFill = useRef({ mode: "percent", value: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -86,6 +98,52 @@ export default function AnalysePage() {
 
     return () => clearTimeout(timer);
   }, [slider, direction, sliderLive, setUser]);
+
+  async function onExtract(event) {
+    event.preventDefault();
+    setExtractError("");
+    setReading(null);
+    setFilled(false);
+    setExtracting(true);
+    try {
+      const body = await api("/api/headline", {
+        method: "POST",
+        body: { headline: headline.trim() },
+      });
+      setReading(body);
+    } catch (err) {
+      if (err.status === 401) {
+        setUser(null);
+        return;
+      }
+      setExtractError(err.message || "Could not read the headline.");
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  function onConfirm() {
+    if (!reading || reading.change_percent == null) {
+      return;
+    }
+    beforeFill.current = { mode, value };
+    setMode("percent");
+    setValue(String(reading.change_percent));
+    setFilled(true);
+  }
+
+  function onEdit() {
+    if (filled) {
+      setMode(beforeFill.current.mode);
+      setValue(beforeFill.current.value);
+      setFilled(false);
+    }
+    setReading(null);
+    setExtractError("");
+    if (headlineRef.current) {
+      headlineRef.current.focus();
+    }
+  }
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -158,6 +216,62 @@ export default function AnalysePage() {
   return (
     <section className="card wide">
       <h1>Petrol price change</h1>
+      <form onSubmit={onExtract}>
+        <label htmlFor="headline">News headline</label>
+        <textarea
+          id="headline"
+          ref={headlineRef}
+          className="headline"
+          maxLength={500}
+          rows={3}
+          value={headline}
+          onChange={(event) => {
+            setHeadline(event.target.value);
+            setReading(null);
+            setExtractError("");
+          }}
+          placeholder="Paste a petrol price headline"
+        />
+        {extractError ? (
+          <p className="error" role="alert">{extractError}</p>
+        ) : null}
+        <button type="submit" disabled={extracting || headline.trim() === ""}>
+          {extracting ? "Extracting…" : "Extract"}
+        </button>
+      </form>
+
+      {reading && reading.status === "unclear" ? (
+        <p className="error" role="status">{reading.message}</p>
+      ) : null}
+
+      {reading && reading.status === "ok" ? (
+        <div className="reading">
+          <p>Direction: <strong>{reading.direction}</strong></p>
+          <p>Value: <strong>{reading.value}</strong></p>
+          <p>Unit: <strong>{UNIT_LABEL[reading.unit] || reading.unit}</strong></p>
+          <p>
+            Percent:{" "}
+            <strong>
+              {reading.change_percent == null ? "not available" : `${reading.change_percent}%`}
+            </strong>
+          </p>
+          {reading.effective_date ? (
+            <p>Effective date: <strong>{reading.effective_date}</strong></p>
+          ) : null}
+          <p className="hint">{reading.message}</p>
+          {reading.price_note ? <p className="hint">{reading.price_note}</p> : null}
+          {filled ? (
+            <p className="ok" role="status">The percent field shows this change. You can still edit it.</p>
+          ) : null}
+          <div className="reading-actions">
+            {reading.change_percent != null ? (
+              <button type="button" onClick={onConfirm}>Confirm</button>
+            ) : null}
+            <button type="button" className="secondary" onClick={onEdit}>Edit</button>
+          </div>
+        </div>
+      ) : null}
+
       <form onSubmit={onSubmit}>
         <fieldset>
           <legend>How is the change given?</legend>
