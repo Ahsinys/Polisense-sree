@@ -24,13 +24,24 @@ def _current_user():
     return db.session.get(User, user_id)
 
 
-@admin_bp.post("/api/admin/import")
-def import_file():
+def require_admin():
+    """Return (user, None) for an admin, or (None, response) otherwise.
+
+    A signed-out caller gets 401. A signed-in user who is not an admin gets 403.
+    """
     user = _current_user()
     if user is None:
-        return _error(_LOGIN_REQUIRED, 401)
+        return None, _error(_LOGIN_REQUIRED, 401)
     if user.role != "admin":
-        return _error(_ADMIN_REQUIRED, 403)
+        return None, _error(_ADMIN_REQUIRED, 403)
+    return user, None
+
+
+@admin_bp.post("/api/admin/import")
+def import_file():
+    _user, error = require_admin()
+    if error:
+        return error
 
     kind = request.form.get("type")
     if kind is None or kind.strip() == "":

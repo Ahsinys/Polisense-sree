@@ -7,6 +7,7 @@ import DashboardPage from "./pages/DashboardPage.jsx";
 import ExpensesPage from "./pages/ExpensesPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import ImportPage from "./pages/ImportPage.jsx";
+import ReviewPage from "./pages/ReviewPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import TrendsPage from "./pages/TrendsPage.jsx";
@@ -63,6 +64,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ImportPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/review"
+          element={
+            <ProtectedRoute>
+              <ReviewPage />
             </ProtectedRoute>
           }
         />

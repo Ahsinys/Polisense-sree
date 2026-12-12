@@ -119,6 +119,14 @@ The reader uses spaCy (`en_core_web_sm`, loaded once at startup) and regular exp
 
 When `status` is `ok` and `unit` is `rupees_per_litre`, `change_percent` is `value / latest price × 100`, with the sign taken from the direction. The latest price is the `petrol_prices` row with the newest `effective_date`, and the newest `id` if two rows share that date. The headline's own date is not used to choose the row. A percent headline already states `change_percent`, so no stored price is used. If no price is stored for a rupee headline, the reading is still returned and `change_percent` is null.
 
+## Policy review
+
+`POST /api/policies` requires login. The body is `headline_text`, `direction` (`increase` or `decrease`), a positive `value`, `unit` (`rupees_per_litre` or `percent`), `change_percent` (positive for an increase, negative for a decrease), and an optional `effective_date` (`YYYY-MM-DD`). The row is stored as `Pending`. A state or reviewer sent by the client is ignored.
+
+`GET /api/admin/policies?state=Pending` and the approve, correct, and reject routes are admin only. They use the same check as CSV import: 401 when logged out, 403 when the account is not an admin. Only a `Pending` row can be reviewed. Approve, correct, and reject store `reviewer_id` and `reviewed_at`. Correct replaces `direction`, `value`, and `unit`, sets the state to `Corrected`, and stores a new `change_percent` (a percent is the signed value; rupees use the latest stored petrol price).
+
+`GET /api/policies/public` requires login and returns `Approved` and `Corrected` rows, newest first. `Pending` and `Rejected` are not included.
+
 ## Rupee impact
 
 `POST /api/analysis/calculate` requires login and a saved expense row. The JSON body is `change_percent`, where `10` means a 10% rise and `-10` means a 10% fall. The route reads that user's transport, food, and fuel costs and the fixed weights in `app/settings.py`. It returns `transport_impact`, `food_impact`, `fuel_impact`, and `total_impact` in whole rupees, plus a `severity` of Low, Medium, or High. Nothing is saved. If the user has no expenses, the route returns an error.
@@ -178,7 +186,7 @@ python -m pytest
 - `.env.example` lists `APP_ENV`, `SECRET_KEY`, `FLASK_APP`, and `DATABASE_URL`.
 - `app/__init__.py` is the `create_app` factory.
 - `app/config.py` holds DevelopmentConfig, ProductionConfig, and TestingConfig.
-- `app/models.py` holds User, Expense, Analysis, PetrolPrice, and CpiData.
+- `app/models.py` holds User, Expense, Analysis, PetrolPrice, CpiData, and PolicyRecord.
 - `app/settings.py` holds the transport, food, and severity constants. Those numbers are placeholders and are to be tuned.
 - `app/passwords.py` checks password strength and hashes with bcrypt.
 - `app/sessions.py` stores Flask sessions in the database.
@@ -201,5 +209,6 @@ python -m pytest
 - `tests/test_expenses.py` checks monthly expense values, validation, and per-user access.
 - `tests/test_petrol_change.py` checks percent mode, rupees mode, and rejected values.
 - `tests/test_headline.py` checks headline rules, unclear cases, and `tests/data/headlines.csv`.
+- `tests/test_policy_review.py` checks who may submit and review a policy, and which states are public.
 - `tests/test_analysis.py` checks the rupee-impact formulas, including a price fall.
 - `tests/test_severity.py` checks Low, Medium, and High, including each limit boundary.

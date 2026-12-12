@@ -8,6 +8,7 @@ from app.routes.expenses import expenses_bp
 from app.routes.headline import headline_bp
 from app.routes.health import health_bp
 from app.routes.petrol import petrol_bp
+from app.routes.policies import policies_bp
 from app.routes.trends import trends_bp
 
 
@@ -19,5 +20,6 @@ def register_blueprints(app):
     app.register_blueprint(petrol_bp)
     app.register_blueprint(analysis_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(policies_bp)
     app.register_blueprint(trends_bp)
     app.register_blueprint(analyses_bp)

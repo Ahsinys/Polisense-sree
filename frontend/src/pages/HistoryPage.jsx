@@ -29,6 +29,8 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pendingId, setPendingId] = useState(null);
+  const [published, setPublished] = useState([]);
+  const [publishedError, setPublishedError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +60,29 @@ export default function HistoryPage() {
     };
   }, [setUser]);
 
+  useEffect(() => {
+    let cancelled = false;
+    api("/api/policies/public")
+      .then((data) => {
+        if (!cancelled) {
+          setPublished(data.policies || []);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) {
+          return;
+        }
+        if (err.status === 401) {
+          setUser(null);
+          return;
+        }
+        setPublishedError(err.message || "Could not load published policies.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setUser]);
+
   async function onDelete(id) {
     setError("");
     setPendingId(id);
@@ -75,15 +100,13 @@ export default function HistoryPage() {
     }
   }
 
-  if (loading) {
-    return <p className="status">Loading your analyses…</p>;
-  }
-
   return (
+    <>
     <section className="card wide">
       <h1>Past analyses</h1>
+      {loading ? <p className="status">Loading your analyses…</p> : null}
       {error ? <p className="error" role="alert">{error}</p> : null}
-      {rows.length === 0 ? (
+      {loading ? null : rows.length === 0 ? (
         <p>
           You have no saved analyses yet. <Link to="/analyse">Calculate an impact</Link>
         </p>
@@ -117,5 +140,28 @@ export default function HistoryPage() {
         </ul>
       )}
     </section>
+    <section className="card wide">
+      <h2>Published petrol changes</h2>
+      <p className="hint">Approved and corrected headline readings.</p>
+      {publishedError ? <p className="error" role="alert">{publishedError}</p> : null}
+      {published.length === 0 ? (
+        <p>No published petrol changes yet.</p>
+      ) : (
+        <ul className="history">
+          {published.map((row) => (
+            <li key={row.id}>
+              <p>{row.headline_text}</p>
+              <p>
+                {row.direction} of <strong>{row.value}</strong>{" "}
+                {row.unit === "percent" ? "percent" : "rupees per litre"}
+                {" "}({row.change_percent}%)
+              </p>
+              <p className="hint">{row.state}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+    </>
   );
 }

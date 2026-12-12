@@ -121,3 +121,39 @@ class CpiData(db.Model):
 
     def __repr__(self):
         return f"<CpiData {self.month}>"
+
+
+class PolicyRecord(db.Model):
+    """A headline reading waiting for an admin, or already reviewed.
+
+    state is Pending until an admin approves, corrects, or rejects it.
+    submitted_by is the user who sent it. reviewer_id and reviewed_at
+    stay empty until that review.
+    """
+
+    __tablename__ = "policy_records"
+    __table_args__ = (
+        db.CheckConstraint(
+            "state IN ('Pending', 'Approved', 'Corrected', 'Rejected')",
+            name="ck_policy_records_state",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    headline_text = db.Column(db.Text, nullable=False)
+    direction = db.Column(db.String(16), nullable=False)
+    value = db.Column(db.Numeric(12, 2), nullable=False)
+    unit = db.Column(db.String(32), nullable=False)
+    change_percent = db.Column(db.Numeric(8, 2), nullable=False)
+    effective_date = db.Column(db.Date, nullable=True)
+    state = db.Column(db.String(16), nullable=False, default="Pending")
+    submitted_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    reviewer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
+    reviewed_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_utcnow)
+
+    submitter = db.relationship("User", foreign_keys=[submitted_by])
+    reviewer = db.relationship("User", foreign_keys=[reviewer_id])
+
+    def __repr__(self):
+        return f"<PolicyRecord {self.id} {self.state}>"
