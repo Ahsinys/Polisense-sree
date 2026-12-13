@@ -38,25 +38,53 @@ def test_calculate_rupee_impact_hand_worked_examples():
       (the unrounded sum 4.5 would round to 5, so the total is the sum
       of the three rounded amounts)
     """
-    assert calculate_rupee_impact(10000, 20000, 5000, 10) == {
+    assert calculate_rupee_impact(
+        10000,
+        20000,
+        5000,
+        10,
+        transport_factor=FIXED_TRANSPORT_VALUE,
+        food_factor=FIXED_FOOD_VALUE,
+    ) == {
         "transport_impact": 300,
         "food_impact": 400,
         "fuel_impact": 500,
         "total_impact": 1200,
     }
-    assert calculate_rupee_impact(10000, 20000, 5000, -10) == {
+    assert calculate_rupee_impact(
+        10000,
+        20000,
+        5000,
+        -10,
+        transport_factor=FIXED_TRANSPORT_VALUE,
+        food_factor=FIXED_FOOD_VALUE,
+    ) == {
         "transport_impact": -300,
         "food_impact": -400,
         "fuel_impact": -500,
         "total_impact": -1200,
     }
-    assert calculate_rupee_impact(50, 75, 15, 10) == {
+    assert calculate_rupee_impact(
+        50,
+        75,
+        15,
+        10,
+        transport_factor=FIXED_TRANSPORT_VALUE,
+        food_factor=FIXED_FOOD_VALUE,
+    ) == {
         "transport_impact": 2,
         "food_impact": 2,
         "fuel_impact": 2,
         "total_impact": 6,
     }
-    assert calculate_rupee_impact(50, 75, 15, -10) == {
+    assert calculate_rupee_impact(
+        50,
+        75,
+        15,
+        -10,
+        transport_factor=FIXED_TRANSPORT_VALUE,
+        food_factor=FIXED_FOOD_VALUE,
+    ) == {
         "transport_impact": -2,
         "food_impact": -2,
         "fuel_impact": -2,
