@@ -17,6 +17,9 @@ from decimal import Decimal
 
 from app.settings import (
     SEVERITY_HIGH_LIMIT,
+    SEVERITY_LABEL_HIGH,
+    SEVERITY_LABEL_LOW,
+    SEVERITY_LABEL_MEDIUM,
     SEVERITY_LOW_LIMIT,
     SEVERITY_MEDIUM_LIMIT,
 )
@@ -30,14 +33,14 @@ def _label_for_share(share, low_limit, medium_limit, high_limit):
     High. Anything below the low limit is Low.
     """
     ordered = (
-        (high_limit, "High"),
-        (medium_limit, "High"),
-        (low_limit, "Medium"),
+        (high_limit, SEVERITY_LABEL_HIGH),
+        (medium_limit, SEVERITY_LABEL_HIGH),
+        (low_limit, SEVERITY_LABEL_MEDIUM),
     )
     for limit, label in ordered:
         if share >= limit:
             return label
-    return "Low"
+    return SEVERITY_LABEL_LOW
 
 
 def severity_label(total_impact, salary, limits=None):
