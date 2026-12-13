@@ -9,6 +9,8 @@ from app import db
 from app.calculator import calculate_rupee_impact
 from app.models import Expense, User
 from app.settings import (
+    FIXED_FOOD_VALUE,
+    FIXED_TRANSPORT_VALUE,
     SEVERITY_HIGH_LIMIT,
     SEVERITY_LOW_LIMIT,
     SEVERITY_MEDIUM_LIMIT,
@@ -91,6 +93,8 @@ def calculate():
         expense.food_cost,
         expense.fuel_cost,
         change_percent,
+        transport_factor=FIXED_TRANSPORT_VALUE,
+        food_factor=FIXED_FOOD_VALUE,
     )
     impact["severity"] = severity_label(
         impact["total_impact"],
