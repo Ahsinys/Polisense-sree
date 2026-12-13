@@ -22,6 +22,13 @@ def _whole_rupees(amount):
     return int(rounded)
 
 
+def _impact(cost, change_percent, factor):
+    """Whole-rupee impact of one cost: cost x (change_percent/100 x factor)."""
+    share = Decimal(change_percent) / PERCENT_DIVISOR
+    weight = Decimal(str(factor))
+    return _whole_rupees(Decimal(cost) * (share * weight))
+
+
 def calculate_rupee_impact(
     transport_cost,
     food_cost,
@@ -46,16 +53,9 @@ def calculate_rupee_impact(
 
     Each impact is rounded to a whole rupee. The total is the sum of those three.
     """
-    share = Decimal(change_percent) / PERCENT_DIVISOR
-    transport_weight = Decimal(str(transport_factor))
-    food_weight = Decimal(str(food_factor))
-    fuel_weight = FUEL_WEIGHT
-
-    transport_impact = _whole_rupees(
-        Decimal(transport_cost) * (share * transport_weight)
-    )
-    food_impact = _whole_rupees(Decimal(food_cost) * (share * food_weight))
-    fuel_impact = _whole_rupees(Decimal(fuel_cost) * (share * fuel_weight))
+    transport_impact = _impact(transport_cost, change_percent, transport_factor)
+    food_impact = _impact(food_cost, change_percent, food_factor)
+    fuel_impact = _impact(fuel_cost, change_percent, FUEL_WEIGHT)
     return {
         "transport_impact": transport_impact,
         "food_impact": food_impact,
