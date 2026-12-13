@@ -1,7 +1,8 @@
 """Rupee impact of a petrol price change.
 
 The function is pure: it does not read the database or the request.
-Transport and food weights come from app.settings, not from literals here.
+Transport and food weights are parameters. When a caller omits them, the
+defaults are the placeholders in app.settings.
 """
 
 from decimal import Decimal, ROUND_HALF_UP
@@ -21,13 +22,24 @@ def _whole_rupees(amount):
     return int(rounded)
 
 
-def calculate_rupee_impact(transport_cost, food_cost, fuel_cost, change_percent):
+def calculate_rupee_impact(
+    transport_cost,
+    food_cost,
+    fuel_cost,
+    change_percent,
+    transport_factor=FIXED_TRANSPORT_VALUE,
+    food_factor=FIXED_FOOD_VALUE,
+):
     """Return the monthly rupee impact of a percent change in the petrol price.
 
     change_percent is in percentage points: 10 means a 10% rise, -10 a 10% fall.
 
-    transport_impact = transport_cost x (change_percent/100 x fixed transport value)
-    food_impact = food_cost x (change_percent/100 x fixed food value)
+    transport_factor and food_factor default to the placeholders in
+    app.settings (0.30 and 0.20). The function body uses the arguments
+    it was given.
+
+    transport_impact = transport_cost x (change_percent/100 x transport_factor)
+    food_impact = food_cost x (change_percent/100 x food_factor)
     fuel_impact = fuel_cost x (change_percent/100 x fuel weight)
 
     The fuel weight is 1, so fuel stays a full pass-through of the percent.
@@ -35,8 +47,8 @@ def calculate_rupee_impact(transport_cost, food_cost, fuel_cost, change_percent)
     Each impact is rounded to a whole rupee. The total is the sum of those three.
     """
     share = Decimal(change_percent) / PERCENT_DIVISOR
-    transport_weight = Decimal(str(FIXED_TRANSPORT_VALUE))
-    food_weight = Decimal(str(FIXED_FOOD_VALUE))
+    transport_weight = Decimal(str(transport_factor))
+    food_weight = Decimal(str(food_factor))
     fuel_weight = FUEL_WEIGHT
 
     transport_impact = _whole_rupees(
