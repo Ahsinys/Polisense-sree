@@ -17,30 +17,52 @@ from decimal import Decimal
 
 from app.settings import (
     SEVERITY_HIGH_LIMIT,
+    SEVERITY_LABEL_HIGH,
+    SEVERITY_LABEL_LOW,
+    SEVERITY_LABEL_MEDIUM,
     SEVERITY_LOW_LIMIT,
     SEVERITY_MEDIUM_LIMIT,
 )
 
 
-def severity_label(total_impact, salary):
+def _label_for_share(share, low_limit, medium_limit, high_limit):
+    """Pick the label by walking the limits from the top.
+
+    A share exactly on a limit gets the higher label. The high limit and
+    the medium limit both map to High, so a share on the high limit stays
+    High. Anything below the low limit is Low.
+    """
+    ordered = (
+        (high_limit, SEVERITY_LABEL_HIGH),
+        (medium_limit, SEVERITY_LABEL_HIGH),
+        (low_limit, SEVERITY_LABEL_MEDIUM),
+    )
+    for limit, label in ordered:
+        if share >= limit:
+            return label
+    return SEVERITY_LABEL_LOW
+
+
+def severity_label(total_impact, salary, limits=None):
     """Return Low, Medium, or High for this impact and salary.
 
     The sign of total_impact does not matter. A fall of 500 rupees is
     judged on the same share of salary as a rise of 500 rupees.
+
+    limits is (low, medium, high). When it is omitted, those three values
+    are the placeholders in app.settings (0.02, 0.05, and 0.10).
     """
     salary_amount = Decimal(salary)
     if salary_amount <= 0:
         raise ValueError("salary must be a positive number")
 
-    share = abs(Decimal(total_impact)) / salary_amount
-    low_limit = Decimal(str(SEVERITY_LOW_LIMIT))
-    medium_limit = Decimal(str(SEVERITY_MEDIUM_LIMIT))
-    high_limit = Decimal(str(SEVERITY_HIGH_LIMIT))
+    if limits is None:
+        limits = (SEVERITY_LOW_LIMIT, SEVERITY_MEDIUM_LIMIT, SEVERITY_HIGH_LIMIT)
+    low_value, medium_value, high_value = limits
 
-    # Checked from the top so a share on the high limit is High,
-    # and a share on the medium limit is also High (the higher label).
-    if share >= high_limit or share >= medium_limit:
-        return "High"
-    if share >= low_limit:
-        return "Medium"
-    return "Low"
+    share = abs(Decimal(total_impact)) / salary_amount
+    low_limit = Decimal(str(low_value))
+    medium_limit = Decimal(str(medium_value))
+    high_limit = Decimal(str(high_value))
+
+    return _label_for_share(share, low_limit, medium_limit, high_limit)

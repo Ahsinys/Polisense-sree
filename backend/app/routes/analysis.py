@@ -8,7 +8,13 @@ from flask import Blueprint, jsonify, request, session
 from app import db
 from app.calculator import calculate_rupee_impact
 from app.models import Expense, User
-from app.settings import FIXED_FOOD_VALUE, FIXED_TRANSPORT_VALUE
+from app.settings import (
+    FIXED_FOOD_VALUE,
+    FIXED_TRANSPORT_VALUE,
+    SEVERITY_HIGH_LIMIT,
+    SEVERITY_LOW_LIMIT,
+    SEVERITY_MEDIUM_LIMIT,
+)
 from app.severity import severity_label
 
 analysis_bp = Blueprint("analysis", __name__)
@@ -90,5 +96,9 @@ def calculate():
         transport_factor=FIXED_TRANSPORT_VALUE,
         food_factor=FIXED_FOOD_VALUE,
     )
-    impact["severity"] = severity_label(impact["total_impact"], expense.salary)
+    impact["severity"] = severity_label(
+        impact["total_impact"],
+        expense.salary,
+        limits=(SEVERITY_LOW_LIMIT, SEVERITY_MEDIUM_LIMIT, SEVERITY_HIGH_LIMIT),
+    )
     return jsonify(impact)
