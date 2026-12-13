@@ -22,6 +22,24 @@ from app.settings import (
 )
 
 
+def _label_for_share(share, low_limit, medium_limit, high_limit):
+    """Pick the label by walking the limits from the top.
+
+    A share exactly on a limit gets the higher label. The high limit and
+    the medium limit both map to High, so a share on the high limit stays
+    High. Anything below the low limit is Low.
+    """
+    ordered = (
+        (high_limit, "High"),
+        (medium_limit, "High"),
+        (low_limit, "Medium"),
+    )
+    for limit, label in ordered:
+        if share >= limit:
+            return label
+    return "Low"
+
+
 def severity_label(total_impact, salary, limits=None):
     """Return Low, Medium, or High for this impact and salary.
 
@@ -44,10 +62,4 @@ def severity_label(total_impact, salary, limits=None):
     medium_limit = Decimal(str(medium_value))
     high_limit = Decimal(str(high_value))
 
-    # Checked from the top so a share on the high limit is High,
-    # and a share on the medium limit is also High (the higher label).
-    if share >= high_limit or share >= medium_limit:
-        return "High"
-    if share >= low_limit:
-        return "Medium"
-    return "Low"
+    return _label_for_share(share, low_limit, medium_limit, high_limit)
