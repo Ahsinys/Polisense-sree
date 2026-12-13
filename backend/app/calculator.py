@@ -15,10 +15,18 @@ PERCENT_DIVISOR = Decimal(100)
 # Fuel is passed through in full. Transport and food use the settings weights.
 FUEL_WEIGHT = Decimal(1)
 
+# quantize exponent for rounding to one whole rupee.
+WHOLE_RUPEE = Decimal("1")
+
+TRANSPORT_IMPACT_KEY = "transport_impact"
+FOOD_IMPACT_KEY = "food_impact"
+FUEL_IMPACT_KEY = "fuel_impact"
+TOTAL_IMPACT_KEY = "total_impact"
+
 
 def _whole_rupees(amount):
     """Round half up to a whole rupee. 1.5 becomes 2, and -1.5 becomes -2."""
-    rounded = Decimal(amount).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    rounded = Decimal(amount).quantize(WHOLE_RUPEE, rounding=ROUND_HALF_UP)
     return int(rounded)
 
 
@@ -64,8 +72,8 @@ def calculate_rupee_impact(
         _unrounded_impact(fuel_cost, change_percent, FUEL_WEIGHT)
     )
     return {
-        "transport_impact": transport_impact,
-        "food_impact": food_impact,
-        "fuel_impact": fuel_impact,
-        "total_impact": transport_impact + food_impact + fuel_impact,
+        TRANSPORT_IMPACT_KEY: transport_impact,
+        FOOD_IMPACT_KEY: food_impact,
+        FUEL_IMPACT_KEY: fuel_impact,
+        TOTAL_IMPACT_KEY: transport_impact + food_impact + fuel_impact,
     }
