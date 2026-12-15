@@ -49,17 +49,20 @@ class Config:
 class DevelopmentConfig(Config):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = _sqlite_file_uri(BACKEND_DIR / "polisense_dev.db")
+    USE_LEARNED_WEIGHTS = True
 
 
 class ProductionConfig(Config):
     DEBUG = False
     SESSION_COOKIE_SECURE = True
     SQLALCHEMY_DATABASE_URI = _postgres_database_url()
+    USE_LEARNED_WEIGHTS = True
 
 
 class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    USE_LEARNED_WEIGHTS = False
     # One shared connection, so tables created in a test are visible
     # to the requests that test makes.
     SQLALCHEMY_ENGINE_OPTIONS = {
