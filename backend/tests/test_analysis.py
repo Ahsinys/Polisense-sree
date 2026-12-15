@@ -137,6 +137,10 @@ def test_calculate_uses_saved_expenses_for_a_rise_and_a_fall(client, app):
         "fuel_impact": 500,
         "total_impact": 1200,
         "severity": "Low",
+        "weight_source": {"transport": "default", "food": "default"},
+        "weight_confidence": {"transport": None, "food": None},
+        "transport_factor": "0.3",
+        "food_factor": "0.2",
     }
 
     fall = client.post("/api/analysis/calculate", json={"change_percent": -10})
@@ -153,6 +157,10 @@ def test_calculate_uses_saved_expenses_for_a_rise_and_a_fall(client, app):
         "fuel_impact": 2,
         "total_impact": 6,
         "severity": "Low",
+        "weight_source": {"transport": "default", "food": "default"},
+        "weight_confidence": {"transport": None, "food": None},
+        "transport_factor": "0.3",
+        "food_factor": "0.2",
     }
     assert _analysis_count(app) == 0
     with app.app_context():
@@ -182,6 +190,10 @@ def test_calculate_uses_only_the_logged_in_users_expenses(client, app):
         "fuel_impact": 100,
         "total_impact": 150,
         "severity": "Low",
+        "weight_source": {"transport": "default", "food": "default"},
+        "weight_confidence": {"transport": None, "food": None},
+        "transport_factor": "0.3",
+        "food_factor": "0.2",
     }
     ali = client.post("/api/analysis/calculate", json={"change_percent": 10})
     assert ali.get_json()["total_impact"] == 1200

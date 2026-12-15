@@ -105,6 +105,10 @@ def test_calculate_returns_severity_with_the_rupee_results(client):
         "fuel_impact": 1995,
         "total_impact": 2000,
         "severity": "Medium",
+        "weight_source": {"transport": "default", "food": "default"},
+        "weight_confidence": {"transport": None, "food": None},
+        "transport_factor": "0.3",
+        "food_factor": "0.2",
     }
 
     fall = client.post("/api/analysis/calculate", json={"change_percent": -10})

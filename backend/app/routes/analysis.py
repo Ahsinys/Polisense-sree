@@ -9,13 +9,12 @@ from app import db
 from app.calculator import calculate_rupee_impact
 from app.models import Expense, User
 from app.settings import (
-    FIXED_FOOD_VALUE,
-    FIXED_TRANSPORT_VALUE,
     SEVERITY_HIGH_LIMIT,
     SEVERITY_LOW_LIMIT,
     SEVERITY_MEDIUM_LIMIT,
 )
 from app.severity import severity_label
+from app.weights import get_weights
 
 analysis_bp = Blueprint("analysis", __name__)
 
@@ -88,17 +87,28 @@ def calculate():
     if expense is None:
         return _error(_NO_EXPENSES, 400)
 
+    transport_factor, food_factor, weight_info = get_weights()
     impact = calculate_rupee_impact(
         expense.transport_cost,
         expense.food_cost,
         expense.fuel_cost,
         change_percent,
-        transport_factor=FIXED_TRANSPORT_VALUE,
-        food_factor=FIXED_FOOD_VALUE,
+        transport_factor=transport_factor,
+        food_factor=food_factor,
     )
     impact["severity"] = severity_label(
         impact["total_impact"],
         expense.salary,
         limits=(SEVERITY_LOW_LIMIT, SEVERITY_MEDIUM_LIMIT, SEVERITY_HIGH_LIMIT),
     )
+    impact["weight_source"] = {
+        "transport": weight_info["transport"]["source"],
+        "food": weight_info["food"]["source"],
+    }
+    impact["weight_confidence"] = {
+        "transport": weight_info["transport"]["confidence"],
+        "food": weight_info["food"]["confidence"],
+    }
+    impact["transport_factor"] = format(Decimal(transport_factor), "f")
+    impact["food_factor"] = format(Decimal(food_factor), "f")
     return jsonify(impact)
