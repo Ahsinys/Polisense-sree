@@ -8,3 +8,5 @@ node_modules/
 .vscode/
 __pycache__/
 petrol-prices/
+*.db
+*.db.backup
