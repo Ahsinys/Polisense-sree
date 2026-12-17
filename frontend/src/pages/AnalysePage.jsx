@@ -11,6 +11,7 @@ import {
 
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import SimilarChangeCard from "../components/SimilarChangeCard.jsx";
 import {
   SLIDER_DEBOUNCE_MS,
   calculateRequest,
@@ -59,7 +60,20 @@ export default function AnalysePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [similar, setSimilar] = useState(null);
   const requestId = useRef(0);
+
+  async function loadSimilar(changePercent) {
+    try {
+      const body = await api("/api/analysis/similar", {
+        method: "POST",
+        body: { change_percent: changePercent },
+      });
+      setSimilar(body);
+    } catch {
+      setSimilar(null);
+    }
+  }
 
   useEffect(() => {
     if (!sliderLive) {
@@ -83,6 +97,21 @@ export default function AnalysePage() {
         setSaveError("");
         setSliderError("");
         setError("");
+        try {
+          const similarBody = await api("/api/analysis/similar", {
+            method: "POST",
+            body: { change_percent: body.change_percent },
+          });
+          if (id !== requestId.current) {
+            return;
+          }
+          setSimilar(similarBody);
+        } catch {
+          if (id !== requestId.current) {
+            return;
+          }
+          setSimilar(null);
+        }
       } catch (err) {
         if (id !== requestId.current) {
           return;
@@ -198,6 +227,7 @@ export default function AnalysePage() {
       setSaved(false);
       setSaveError("");
       setSliderError("");
+      await loadSimilar(petrol.change_percent);
     } catch (err) {
       if (err.status === 401) {
         setUser(null);
@@ -441,6 +471,7 @@ export default function AnalysePage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <SimilarChangeCard similar={similar} />
         </div>
       ) : null}
     </section>

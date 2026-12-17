@@ -306,6 +306,17 @@ input[type="range"] {
   margin-top: 12px;
 }
 
+.similar-change {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8ee;
+}
+
+.similar-change h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
