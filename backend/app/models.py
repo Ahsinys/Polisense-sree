@@ -157,3 +157,47 @@ class PolicyRecord(db.Model):
 
     def __repr__(self):
         return f"<PolicyRecord {self.id} {self.state}>"
+
+
+class WeightRetrainRun(db.Model):
+    """One retraining result for one target (transport or food).
+
+    A run writes two rows that share run_id. accepted says whether the fit
+    passed the acceptance rules in app.weights. status is ok, warning (an
+    accepted fit whose holdout error is more than 10 percent worse than the
+    previous accepted run for that target) or failed (the fit could not run).
+    """
+
+    __tablename__ = "weight_retrain_runs"
+    __table_args__ = (
+        db.CheckConstraint(
+            "target IN ('transport', 'food')",
+            name="ck_weight_retrain_runs_target",
+        ),
+        db.CheckConstraint(
+            "status IN ('ok', 'warning', 'failed')",
+            name="ck_weight_retrain_runs_status",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    run_id = db.Column(db.String(32), nullable=False, index=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_utcnow)
+    triggered_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    target = db.Column(db.String(16), nullable=False)
+    accepted = db.Column(db.Boolean, nullable=False, default=False)
+    factor = db.Column(db.String(16), nullable=True)
+    n_train = db.Column(db.Integer, nullable=True)
+    n_test = db.Column(db.Integer, nullable=True)
+    slope = db.Column(db.Float, nullable=True)
+    p_value = db.Column(db.Float, nullable=True)
+    r_squared = db.Column(db.Float, nullable=True)
+    holdout_mae_learned = db.Column(db.Float, nullable=True)
+    holdout_mae_fixed = db.Column(db.Float, nullable=True)
+    confidence = db.Column(db.String(16), nullable=True)
+    reason = db.Column(db.String(255), nullable=False, default="")
+    status = db.Column(db.String(16), nullable=False, default="ok")
+    note = db.Column(db.Text, nullable=True)
+
+    def __repr__(self):
+        return f"<WeightRetrainRun {self.run_id} {self.target} accepted={self.accepted}>"

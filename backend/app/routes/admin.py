@@ -2,7 +2,7 @@
 
 from flask import Blueprint, jsonify, request, session
 
-from app import db
+from app import db, weights
 from app.imports import import_csv
 from app.models import User
 
@@ -67,4 +67,8 @@ def import_file():
     message, result = import_csv(kind, text)
     if message:
         return _error(message, 400)
+    if result["saved_count"] > 0:
+        # New petrol or CPI rows change the fit, so the next Calculate must
+        # refit instead of using the cached weights.
+        weights.refresh()
     return jsonify(result)
