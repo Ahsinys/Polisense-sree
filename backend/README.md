@@ -149,6 +149,18 @@ python scripts\make_admin.py ali@example.com
 
 Sample files are in `sample_data`: `petrol_prices.csv`, `cpi.csv`, and `petrol_prices_with_errors.csv`.
 
+## Retraining the learned weights
+
+`POST /api/admin/weights/retrain` refits the transport and food weights from the stored petrol prices and CPI, stores one row per target in `weight_retrain_runs`, and clears the weight cache so the next Calculate uses the new fit. `GET /api/admin/weights/retrain` lists the runs, newest first (`?limit=` up to 100). Both routes are admin only: 401 when logged out, 403 for a normal account. A new accepted fit whose holdout error is more than 10 percent above the previous accepted run is stored with status `warning`. It is still used, because it already beat the fixed weight on its own holdout. A successful CSV import also clears the cache.
+
+From the backend folder you can run the same routine without the browser:
+
+```
+python scripts\retrain_weights.py
+```
+
+See `docs/retraining.md` in the project root for the steps.
+
 ## Trends
 
 A logged-in user can read the stored history. Both routes accept optional `from` and `to` query parameters. Each value is `YYYY-MM-DD` or `YYYY-MM`. A month used as `from` is the first day of that month. A month used as `to` is the last day, so the whole month is included. Both ends are inclusive. Rows come back from earliest to latest. CPI `month` is the stored date, the first day of that month.
@@ -198,6 +210,8 @@ python -m pytest
 - `app/severity.py` labels that impact Low, Medium, or High from its share of salary.
 - `app/routes/` registers the health, auth, expenses, headline, petrol, analysis, admin, trends, and analyses blueprints.
 - `scripts/make_admin.py` sets an existing account's role to admin.
+- `scripts/retrain_weights.py` retrains the learned weights from the development database and prints the scores.
+- `app/retrain.py` runs one retraining and stores its history.
 - `scripts/seed_petrol_price.py` inserts one sample petrol price into the development database.
 - `sample_data/` holds example petrol and CPI CSV files.
 - `tests/conftest.py` builds the test app and client.

@@ -247,6 +247,23 @@ def _consecutive_months(earlier, later):
     return year_b == year_a and month_b == month_a + 1
 
 
+def fit_current(session=None):
+    """Fit transport and food from the tables as they are right now.
+
+    Returns {"transport": fit, "food": fit}. It never reads or writes the
+    in-memory cache, so a retraining run always sees the current data.
+    """
+    petrol_rows = _load_petrol_rows(session)
+    transport_index, food_index = _load_cpi_indexes(session)
+    petrol_by_month = monthly_petrol_average(petrol_rows)
+    return {
+        "transport": fit_weight(
+            petrol_by_month, transport_index, FIXED_TRANSPORT_VALUE
+        ),
+        "food": fit_weight(petrol_by_month, food_index, FIXED_FOOD_VALUE),
+    }
+
+
 def get_weights(session=None):
     """Return (transport_factor, food_factor, info) for the calculator.
 
@@ -275,14 +292,9 @@ def get_weights(session=None):
         return result
 
     try:
-        petrol_rows = _load_petrol_rows(session)
-        transport_index, food_index = _load_cpi_indexes(session)
-        petrol_by_month = monthly_petrol_average(petrol_rows)
-
-        transport_fit = fit_weight(
-            petrol_by_month, transport_index, FIXED_TRANSPORT_VALUE
-        )
-        food_fit = fit_weight(petrol_by_month, food_index, FIXED_FOOD_VALUE)
+        fits = fit_current(session)
+        transport_fit = fits["transport"]
+        food_fit = fits["food"]
         info["transport_fit"] = transport_fit
         info["food_fit"] = food_fit
 
